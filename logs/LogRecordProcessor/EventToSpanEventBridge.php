@@ -19,7 +19,7 @@ final class EventToSpanEventBridge implements LogRecordProcessor {
 
     public function onEmit(ReadWriteLogRecord $logRecord, ContextInterface $context): void {
         $eventName = $logRecord->getEventName();
-        if ($eventName === null) {
+        if ($eventName === null || $eventName === '') {
             return;
         }
 
