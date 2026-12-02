@@ -13,7 +13,8 @@ final class Overflow {
     public static function check(array $indexed, int|string $index, ?int $cardinalityLimit): bool {
         return $cardinalityLimit !== null
             && !isset($indexed[$index])
-            && count($indexed) - isset($indexed[Overflow::INDEX]) >= $cardinalityLimit;
+            && count($indexed) - isset($indexed[Overflow::INDEX]) >= $cardinalityLimit
+            && $index !== Overflow::INDEX;
     }
     
     public static function attributes(): Attributes {
