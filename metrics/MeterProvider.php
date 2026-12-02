@@ -24,7 +24,7 @@ final class MeterProvider implements MeterProviderInterface {
     private readonly Internal\MeterProvider $meterProvider;
 
     private Resource $resource;
-    private ExemplarFilter $exemplarFilter = ExemplarFilter::AlwaysOff;
+    private ExemplarFilter $exemplarFilter = ExemplarFilter::TraceBased;
     /** @var array<MetricReader> */
     private array $metricReaders = [];
 
@@ -35,7 +35,7 @@ final class MeterProvider implements MeterProviderInterface {
             new Configurator\NoopConfigurator(),
             $clock ?? SystemClock::create(),
             UnlimitedAttributesFactory::create(),
-            new AlwaysOffFilter(),
+            new TraceBasedFilter(),
             ExemplarReservoirs::defaultFactory(),
             new DefaultViewRegistry(),
             ViewMatchingMode::Independent,
