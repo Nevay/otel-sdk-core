@@ -60,22 +60,29 @@ final class DefaultMetricAggregator implements MetricAggregator {
             ksort($raw, SORT_STRING);
             $index = hash('xxh128', serialize($raw), true);
         }
-        if (!$metricPoint = $this->metricPoints[$index] ?? null) {
-            if (Overflow::check($this->metricPoints, $index, $this->cardinalityLimit)) {
-                $index = Overflow::INDEX;
-                $this->metricPoints[$index] ??= new MetricPoint(
-                    Overflow::attributes(),
-                    $this->aggregator->initialize(),
-                );
-            }
-            $metricPoint = $this->metricPoints[$index] ??= new MetricPoint(
+
+        $metricPoint = $this->metricPoints[$index] ?? null;
+
+        if (!$metricPoint && Overflow::check($this->metricPoints, $index, $this->cardinalityLimit)) {
+            $index = Overflow::INDEX;
+            $processedAttributes = Overflow::attributes();
+            $metricPoint = $this->metricPoints[$index] ?? null;
+        }
+
+        $summary = $metricPoint?->summary ?? $this->aggregator->initialize();
+
+        if (!$this->aggregator->record($summary, $value, $attributes, $context, $timestamp)) {
+            return;
+        }
+
+        if (!$metricPoint) {
+            $this->metricPoints[$index] = new MetricPoint(
                 $processedAttributes,
-                $this->aggregator->initialize(),
+                $summary,
             );
         }
 
-        $recorded = $this->aggregator->record($metricPoint->summary, $value, $attributes, $context, $timestamp);
-        if ($recorded && $this->exemplarFilter->accepts($value, $attributes, $context, $timestamp)) {
+        if ($this->exemplarFilter->accepts($value, $attributes, $context, $timestamp)) {
             $this->exemplarReservoirs[$index] ??= ($this->exemplarReservoir)($this->aggregator);
             $this->exemplarReservoirs[$index]->offer($value, $attributes, $context, $timestamp);
         }
