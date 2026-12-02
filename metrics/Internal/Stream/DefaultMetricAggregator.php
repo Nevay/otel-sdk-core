@@ -74,8 +74,8 @@ final class DefaultMetricAggregator implements MetricAggregator {
             );
         }
 
-        $this->aggregator->record($metricPoint->summary, $value, $attributes, $context, $timestamp);
-        if ($this->exemplarFilter->accepts($value, $attributes, $context, $timestamp)) {
+        $recorded = $this->aggregator->record($metricPoint->summary, $value, $attributes, $context, $timestamp);
+        if ($recorded && $this->exemplarFilter->accepts($value, $attributes, $context, $timestamp)) {
             $this->exemplarReservoirs[$index] ??= ($this->exemplarReservoir)($this->aggregator);
             $this->exemplarReservoirs[$index]->offer($value, $attributes, $context, $timestamp);
         }

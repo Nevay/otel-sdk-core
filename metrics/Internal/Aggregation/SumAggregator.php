@@ -24,8 +24,10 @@ final class SumAggregator implements Aggregator {
         return new SumSummary(0, 0);
     }
 
-    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): void {
+    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): bool {
         self::calculateCompensatedSum($summary, $value);
+
+        return true;
     }
 
     public function merge(mixed $left, mixed $right): SumSummary {

@@ -47,9 +47,9 @@ final class Base2ExponentialBucketHistogramAggregator implements Aggregator {
         );
     }
 
-    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): void {
+    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): bool {
         if (!is_finite($value)) {
-            return;
+            return false;
         }
 
         $summary->count++;
@@ -59,7 +59,7 @@ final class Base2ExponentialBucketHistogramAggregator implements Aggregator {
 
         if ($value == 0) {
             $summary->zeroCount++;
-            return;
+            return true;
         }
 
         $buckets = $value > 0
@@ -67,6 +67,8 @@ final class Base2ExponentialBucketHistogramAggregator implements Aggregator {
             : $summary->negative;
 
         $buckets->increment(self::mapToIndex(abs($value), $buckets->scale), $this->maxSize);
+
+        return true;
     }
 
     public function merge(mixed $left, mixed $right): mixed {

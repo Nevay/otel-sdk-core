@@ -41,9 +41,9 @@ final class ExplicitBucketHistogramAggregator implements Aggregator {
         );
     }
 
-    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): void {
+    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): bool {
         if (!is_finite($value)) {
-            return;
+            return false;
         }
 
         for ($i = 0, $n = count($this->boundaries); $i < $n && $this->boundaries[$i] < $value; $i++) {}
@@ -52,6 +52,8 @@ final class ExplicitBucketHistogramAggregator implements Aggregator {
         $summary->min = self::min($value, $summary->min);
         $summary->max = self::max($value, $summary->max);
         $summary->buckets[$i]++;
+
+        return true;
     }
 
     public function merge(mixed $left, mixed $right): ExplicitBucketHistogramSummary {

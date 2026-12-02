@@ -21,13 +21,15 @@ final class LastValueAggregator implements Aggregator {
         return new LastValueSummary(NAN, 0);
     }
 
-    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): void {
+    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): bool {
         if ($summary->timestamp > $timestamp) {
-            return;
+            return false;
         }
 
         $summary->value = $value;
         $summary->timestamp = $timestamp;
+
+        return true;
     }
 
     public function merge(mixed $left, mixed $right): LastValueSummary {

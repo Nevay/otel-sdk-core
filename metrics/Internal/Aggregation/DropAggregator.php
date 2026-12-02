@@ -19,8 +19,8 @@ final class DropAggregator implements Aggregator {
         return null;
     }
 
-    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): void {
-        // no-op
+    public function record(mixed $summary, float|int $value, Attributes $attributes, ContextInterface $context, int $timestamp): bool {
+        return false;
     }
 
     public function merge(mixed $left, mixed $right): mixed {

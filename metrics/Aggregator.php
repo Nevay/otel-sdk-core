@@ -22,6 +22,7 @@ interface Aggregator {
 
     /**
      * @param TSummary $summary
+     * @return bool whether the value was recorded
      */
     public function record(
         mixed $summary,
@@ -29,7 +30,7 @@ interface Aggregator {
         Attributes $attributes,
         ContextInterface $context,
         int $timestamp,
-    ): void;
+    ): bool;
 
     /**
      * @param TSummary $left
